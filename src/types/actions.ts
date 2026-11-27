@@ -21,4 +21,6 @@ export type ValidationAction =
   | "on_issue_status"
   | "recon"
   | "on_recon"
+  | "receiver_recon"
+  | "on_receiver_recon"
   | "catalog_rejection";
