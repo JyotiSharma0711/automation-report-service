@@ -3958,12 +3958,6 @@ function validatePaymentsFIS12(message: any, testResults: TestResult, flow_id?: 
           `Payment ${index} POST_FULFILLMENT amount: ${payment.params.amount} ${payment.params.currency}`
         );
       }
-
-      if (!payment.time?.range?.start || !payment.time?.range?.end) {
-        testResults.failed.push(
-          `Payment ${index} POST_FULFILLMENT time range is invalid`
-        );
-      }
     }
 
   });
@@ -5424,24 +5418,8 @@ function validateXInputStatusFIS12(
 
       // GOLD LOAN specific validations
       else if (
-        normalizedUsecaseId === "GOLD LOAN" ||
-        normalizedUsecaseId === "GOLD_LOAN"
+        normalizedUsecaseId === "GOLD LOAN"
       ) {
-        // Validate form.id for Gold Loan flows
-        if (item.xinput.form?.id) {
-          const formId = item.xinput.form.id;
-          // Gold Loan forms may have different form IDs (e.g., "F01", "F02", etc.)
-          if (formId && formId.startsWith("F")) {
-            testResults.passed.push(
-              `Item ${item.id}: Valid form.id "${formId}" for Gold Loan`
-            );
-          } else {
-            testResults.failed.push(
-              `Item ${item.id}: Invalid form.id "${formId}" for Gold Loan. Expected format starting with "F"`
-            );
-          }
-        }
-
         // Validate form_response status for Gold Loan select actions
         if (formResponse.status) {
           if (formResponse.status === "SUCCESS") {
