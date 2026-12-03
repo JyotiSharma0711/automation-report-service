@@ -77,26 +77,17 @@ export function createDomainValidator(
         // the domain-specific path is tried first (so a genuine override
         // like RET11's on_search still works), falling back to
         // ONDC:RET10/<version>/<fileName> when no domain-specific file
-        // exists. Non-Retail domains (TRV/FIS) are untouched by this — they
-        // have genuinely distinct per-domain logic, not duplicates.
+        // exists. Non-Retail domains (TRV/FIS/LOG) are untouched by this —
+        // they have genuinely distinct per-domain logic, not duplicates.
         const isRetDomain = domain?.startsWith(RET_DOMAIN_PREFIX);
-        // Real ONDC:LOG10 1.2.0 payloads carry context.domain: "ONDC:LOG10"
-        // (confirmed from live session data), but the per-action validator
-        // files for that version only exist under the older NIC-classification
-        // path ("nic2004:60232"), which real pre-unification payloads for the
-        // same version use as their own context.domain instead — see the
-        // ReportingConfig.yaml alias between these two for the same reasoning.
-        const isLog10_1_2_0 = domain === DOMAINS.LOG10 && version === "1.2.0";
         const domainSpecificPath = path.resolve(
           __dirname,
           `../${element.jsonRequest.context.domain}/${version}/${fileName}`
         );
         const importSpecifier =
-          (!isRetDomain && !isLog10_1_2_0) || existsSync(domainSpecificPath)
+          !isRetDomain || existsSync(domainSpecificPath)
             ? `../${element.jsonRequest.context.domain}/${version}/${fileName}`
-            : isLog10_1_2_0
-              ? `../${DOMAINS.NIC}/${version}/${fileName}`
-              : `../${DOMAINS.RET10}/${version}/${fileName}`;
+            : `../${DOMAINS.RET10}/${version}/${fileName}`;
 
         const mod: any = await import(importSpecifier);
 
