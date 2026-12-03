@@ -695,7 +695,7 @@ domains:
         validationModules: "../validations/ONDC:TRV11/validator#validate"
   "nic2004:60232":
     versions:
-      "1.2.0":
+      "1.2.0": &log10_1_2_0
         # Sourced from automation-specifications' config/flows/Logistics
         # (NIC2004:60232)/*.yaml (meta.version: "1.2.0"), cross-checked
         # against config/flows/index.yaml for tags — all 5 flows there are
@@ -944,6 +944,12 @@ domains:
         validationModules: "../validations/nic2004:60232/validator#validate"
   ONDC:LOG10:
     versions:
+      # Real 1.2.0 payloads use context.domain: "nic2004:60232" (pre-unification
+      # NIC-code convention), not "ONDC:LOG10" — see the "nic2004:60232" domain
+      # section above. Sessions are tracked here under the "ONDC:LOG10" label
+      # instead, so this aliases that section's flows/validationModules rather
+      # than duplicating them, keeping the two permanently in sync.
+      "1.2.0": *log10_1_2_0
       "1.2.5":
         flows:
           FEATURE_DISCOVERY:
