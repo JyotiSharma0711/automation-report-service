@@ -2456,6 +2456,8 @@ domains:
             - on_status
             - update
             - on_update
+            - status
+            - on_status
         optional_flows:
           - Seller_App_Fulfilling
           - Buyer_App_Fulfilling_Code_On_Confirm
@@ -10858,6 +10860,24 @@ domains:
         validationModules: "../validations/ONDC:RET18/validator#validate"
   ONDC:NTS10:
     versions:
+      "1.0.0":
+        # RSF 1.0 — flows from automation-specifications config/flows/RSF (receiver_recon / on_receiver_recon)
+        flows:
+          Settlement_Paid_In_Full:
+            - receiver_recon
+            - on_receiver_recon
+
+          Settlement_Payment_Not_Received:
+            - on_receiver_recon
+            - receiver_recon
+            - on_receiver_recon
+
+          Settlement_Underpaid_Or_Overpaid:
+            - receiver_recon
+            - on_receiver_recon
+            - receiver_recon
+            - on_receiver_recon
+        validationModules: "../validations/ONDC:NTS10/validator#validate"
       "2.1.0":
         flows:
           RECON_buyer_initiated:

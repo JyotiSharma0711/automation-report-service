@@ -39,8 +39,11 @@ export default async function on_update(
       // GC-ORD-012: timestamps
       validateGcTimestamps(message, onConfirmData, result, flowId, "on_update", "on_confirm");
     }
-    // GC-ORD-011: order status = IN_PROGRESS
-    validateGcOrderStatusValue(message, result, flowId, "IN_PROGRESS", "on_update");
+    // GC-ORD-011: order status = IN_PROGRESS. In Update_Receiver_Info the order is
+    // already COMPLETED (via on_status) before the receiver update, so it stays COMPLETED.
+    const expectedStatus =
+      flowId === "Update_Receiver_Info" ? ["IN_PROGRESS", "COMPLETED"] : ["IN_PROGRESS"];
+    validateGcOrderStatusValue(message, result, flowId, expectedStatus, "on_update");
   } catch (_) { }
 
   await saveFromElement(element, sessionID, flowId, "jsonRequest");

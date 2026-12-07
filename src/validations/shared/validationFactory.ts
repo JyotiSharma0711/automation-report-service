@@ -5880,7 +5880,7 @@ function validateCancellation(
         "013",
         "014",
       ];
-      if (validReasonCodes.includes(reason.descriptor.code)) {
+      if (validReasonCodes.includes(reason.descriptor?.code ?? reason.id)) {
         testResults.passed.push("Cancellation reason code has valid value");
       } else {
         testResults.failed.push("Cancellation reason code has invalid value");
