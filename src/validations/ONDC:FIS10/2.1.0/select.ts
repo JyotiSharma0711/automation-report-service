@@ -1,7 +1,7 @@
 import { TestResult, Payload } from "../../../types/payload";
 import { DomainValidators } from "../../shared/domainValidator";
 import { saveFromElement } from "../../../utils/specLoader";
-import { getActionData, compareSelectVsOnSearch } from "../../../services/actionDataService";
+import { getActionData } from "../../../services/actionDataService";
 import {
   validateGcAllContext, validateGcMessageIdUniqueness,
   validateGcProviderConsistency, validateGcItemIdConsistency,
@@ -25,13 +25,10 @@ export default async function select(
       const onSearchData = await getActionData(sessionID, flowId, txnId, "on_search");
       (result.response as any) = { ...(result.response || {}), on_search: onSearchData };
 
-      // Existing select vs on_search comparison
-      const cmp = compareSelectVsOnSearch(msg, onSearchData);
-      result.passed.push(...cmp.passed);
-      result.failed.push(...cmp.failed);
-      if (Object.keys(cmp.details).length) {
-        (result.response as any).select_vs_on_search = cmp.details;
-      }
+      // Item/fulfillment/provider-vs-ON_SEARCH is covered by the universal
+      // checkOrderTrailAgainstOnSearch (flowContinuityValidators.ts). The old
+      // compareSelectVsOnSearch helper gave false "items missing" failures on valid
+      // gift-card catalogs, so it is no longer called here.
 
       // L2: GC-CTX-012,018 (context checks vs on_search)
       validateGcAllContext(ctx, onSearchData, result, flowId, "select", "on_search");

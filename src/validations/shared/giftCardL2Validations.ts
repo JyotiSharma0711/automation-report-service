@@ -631,7 +631,10 @@ export function validateGcOrderStatusValue(
 /** GC-ORD-007,008: Order status transition */
 const VALID_ORDER_TRANSITIONS: Record<string, string[]> = {
     "CREATED": ["ACCEPTED"],
-    "ACCEPTED": ["IN_PROGRESS", "COMPLETED"],
+    // ON_HOLD: seller parks the order while receiver info is pending (Update_Receiver_Info flow);
+    // it resumes to IN_PROGRESS (after on_update) or can still complete/cancel.
+    "ACCEPTED": ["IN_PROGRESS", "COMPLETED", "ON_HOLD"],
+    "ON_HOLD": ["IN_PROGRESS", "COMPLETED"],
     "IN_PROGRESS": ["COMPLETED"],
     "COMPLETED": [],
     "CANCELLED": [],
