@@ -49,11 +49,18 @@ export function compareSelectVsOnSearch(
   const failed: string[] = [];
   const details: Record<string, any> = {};
 
+  // on_search is saved either as an array of providers or (when a single
+  // provider is extracted) as one provider object - normalise to an array.
+  const rawProviders = onSearch?.providers;
+  const providers: any[] = Array.isArray(rawProviders)
+    ? rawProviders
+    : rawProviders
+    ? [rawProviders]
+    : [];
+
   // Provider must exist in on_search
   const selectProviderId = select?.order?.provider?.id;
-  const providerIds = Array.isArray(onSearch?.providers)
-    ? onSearch.providers.map((p: any) => p?.id).filter(Boolean)
-    : [onSearch.providers.id];
+  const providerIds: string[] = providers.map((p: any) => p?.id).filter(Boolean);
 
   if (selectProviderId && providerIds.includes(selectProviderId)) {
     passed.push("Provider exists in ON_SEARCH");
@@ -62,13 +69,19 @@ export function compareSelectVsOnSearch(
     details.provider = { selectProviderId, providerIds };
   }
 
+  // Only look at the selected provider's catalog when it is found,
+  // otherwise fall back to every provider in on_search.
+  const scopedProviders = providers.filter((p: any) => p?.id === selectProviderId);
+  const searchScope = scopedProviders.length ? scopedProviders : providers;
+
   // Items must exist in provider.items list
   const selectedItemIds: string[] = (select?.order?.items || [])
     .map((it: any) => it?.id)
     .filter(Boolean);
-  const onSearchItemIds: string[] = Array.isArray(onSearch?.providers?.items)
-    ? onSearch?.providers.items.map((it: any) => it?.id).filter(Boolean)
-    : [];
+  const onSearchItemIds: string[] = searchScope
+    .flatMap((p: any) => (Array.isArray(p?.items) ? p.items : []))
+    .map((it: any) => it?.id)
+    .filter(Boolean);
 
   const missingItems = selectedItemIds.filter(
     (id) => !onSearchItemIds.includes(id)
@@ -84,10 +97,10 @@ export function compareSelectVsOnSearch(
   const selectedFulfillmentIds: string[] = (select?.order?.fulfillments || [])
     .map((f: any) => f?.id)
     .filter(Boolean);
-  const onSearchFulfillmentIds: string[] =
-    Array.isArray(onSearch?.providers?.fulfillments)
-      ? onSearch?.providers.fulfillments.map((f: any) => f?.id).filter(Boolean)
-      : [];
+  const onSearchFulfillmentIds: string[] = searchScope
+    .flatMap((p: any) => (Array.isArray(p?.fulfillments) ? p.fulfillments : []))
+    .map((f: any) => f?.id)
+    .filter(Boolean);
   const missingFulfillments = selectedFulfillmentIds.filter(
     (id) => !onSearchFulfillmentIds.includes(id)
   );

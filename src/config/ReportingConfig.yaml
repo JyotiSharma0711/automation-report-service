@@ -2437,6 +2437,8 @@ domains:
             - on_status
             - update
             - on_update
+            - status
+            - on_status
         optional_flows:
           - Seller_App_Fulfilling
           - Buyer_App_Fulfilling_Code_On_Confirm
