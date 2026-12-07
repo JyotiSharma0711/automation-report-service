@@ -24,10 +24,14 @@ export default async function on_status(
     const message = element?.jsonRequest?.message;
     const txnId = ctx?.transaction_id as string | undefined;
     if (txnId) {
-      const statusData = await getActionData(sessionID, flowId, txnId, "status");
-      // GC-CTX-005,011
-      validateGcAllContext(ctx, statusData, result, flowId, "on_status", "status");
-      validateGcMessageIdMatch(ctx, statusData, result, flowId, "on_status", "status");
+      // An unsolicited on_status is pushed by the seller without a preceding status request,
+      // so it has no status call to match on timestamp/message_id.
+      if (!/unsolicited/i.test(actionId || "")) {
+        const statusData = await getActionData(sessionID, flowId, txnId, "status");
+        // GC-CTX-005,011
+        validateGcAllContext(ctx, statusData, result, flowId, "on_status", "status");
+        validateGcMessageIdMatch(ctx, statusData, result, flowId, "on_status", "status");
+      }
 
       const onConfirmData = await getActionData(sessionID, flowId, txnId, "on_confirm");
       // GC-ITEM-007,010,015, GC-FUL-008,009, GC-PAY-009, GC-BIL, GC-OFR

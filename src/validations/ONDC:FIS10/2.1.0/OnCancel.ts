@@ -7,8 +7,7 @@ import {
   validateGcProviderConsistency, validateGcItemIdConsistency,
   validateGcBillingConsistency, validateGcOrderIdConsistency,
   validateGcOrderStatusValue, validateGcCancellationDetails,
-  validateGcAllFulfillmentsCancelled, validateGcQuoteZeroedOnCancel,
-  validateGcItemQtyZeroOnCancel, validateGcPaymentStatusAfterCancel,
+  validateGcAllFulfillmentsCancelled, validateGcPaymentStatusAfterCancel,
   validateGcTimestamps,
 } from "../../shared/giftCardL2Validations";
 
@@ -48,10 +47,6 @@ export default async function on_cancel(
     validateGcCancellationDetails(message, result, flowId);
     // GC-FUL-011, GC-CAN-003: all fulfillments cancelled
     validateGcAllFulfillmentsCancelled(message, result, flowId);
-    // GC-QOT-011,012, GC-CAN-004: quote zeroed
-    validateGcQuoteZeroedOnCancel(message, result, flowId);
-    // GC-CAN-005: item qty = 0 in breakup
-    validateGcItemQtyZeroOnCancel(message, result, flowId);
     // GC-PAY-011: payment status
     validateGcPaymentStatusAfterCancel(message, result, flowId);
   } catch (_) { }
