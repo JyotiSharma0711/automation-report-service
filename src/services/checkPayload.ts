@@ -116,7 +116,7 @@ export const checkPayload = async (
   // Every domain gets these for free; failures here don't block the domain-specific checks
   // below the way a context failure does, they're just merged into the final result, so a
   // continuity issue doesn't hide whatever else the payload gets right or wrong.
-  const continuityResult = checkFlowContinuity(element, priorPayloadsInFlow ?? []);
+  const continuityResult = checkFlowContinuity(element, priorPayloadsInFlow ?? [], flowId);
 
   // Get the module path and function name based on the version, or fall back to the default configuration
   const modulePathWithFunc = domainConfig?.validationModules;
