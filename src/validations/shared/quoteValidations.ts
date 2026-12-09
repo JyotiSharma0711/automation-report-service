@@ -59,14 +59,24 @@ export function validateQuote(
   };
   // Breakup titles that describe loan *state* rather than a component of quote.price.value —
   // summing them in produces a false "Quote price does not match breakup total" failure.
-  // NET_DISBURSED_AMOUNT and OUTSTANDING_PRINCIPAL/OUTSTANDING_INTEREST are informational on
-  // every domain (the latter two: the remaining balance as of a servicing update like
-  // Missed_EMI/Foreclosure, not part of the original quoted price) — excluded unconditionally.
-  // LATE_FEE_AMOUNT is the one exception: FIS12 Business Loan's validateBLQuoteFormulas
-  // explicitly documents it as part of quote.price.value on missed-EMI quotes, so it's only
-  // excluded here for other domains (Personal Loan, Gold Loan, ...).
+  // NET_DISBURSED_AMOUNT is informational on every domain/flow — excluded unconditionally.
+  //
+  // OUTSTANDING_PRINCIPAL/OUTSTANDING_INTEREST are NOT consistently informational, though:
+  // confirmed against real Workbench mock data that Missed_EMI on_update quotes exclude them
+  // (quote.price.value = PRINCIPAL+INTEREST+fees only) while Pre_Part_Payment on_update quotes
+  // *include* them (quote.price.value = that same base + OUTSTANDING_PRINCIPAL +
+  // OUTSTANDING_INTEREST) — the two mock quote shapes disagree, so this can only be scoped per
+  // flow, not blanket-excluded. Excluded only when flowId names a Missed_EMI flow.
+  //
+  // LATE_FEE_AMOUNT is the other domain-specific case: FIS12 Business Loan's
+  // validateBLQuoteFormulas explicitly documents it as part of quote.price.value on missed-EMI
+  // quotes, so it's only excluded here for other domains (Personal Loan, Gold Loan, ...).
+  const isMissedEMIFlow = !!config.flowId && config.flowId.includes('Missed_EMI');
   const getBreakupPriceValue = (b: QuoteBreakupItem): string | undefined => {
-    if (b.title === 'NET_DISBURSED_AMOUNT' || b.title === 'OUTSTANDING_PRINCIPAL' || b.title === 'OUTSTANDING_INTEREST') {
+    if (b.title === 'NET_DISBURSED_AMOUNT') {
+      return '0';
+    }
+    if ((b.title === 'OUTSTANDING_PRINCIPAL' || b.title === 'OUTSTANDING_INTEREST') && isMissedEMIFlow) {
       return '0';
     }
     if (b.title === 'LATE_FEE_AMOUNT' && config.domain !== 'ONDC:FIS12:BL') {

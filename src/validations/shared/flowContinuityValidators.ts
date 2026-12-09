@@ -241,11 +241,11 @@ function checkQuoteIdConsistency(element: Payload, priorPayloadsInFlow: Payload[
  * turned off, not deleted — flip it back to `true` here to re-enable it; nothing else needs to
  * change, `validateQuote()` itself is untouched.
  */
-function checkQuoteArithmetic(element: Payload): { passed: string[]; failed: string[] } {
+function checkQuoteArithmetic(element: Payload, flowId?: string): { passed: string[]; failed: string[] } {
   const quote = ctxMessage(element)?.order?.quote;
   if (!quote) return { passed: [], failed: [] };
   const local: TestResult = { response: {}, passed: [], failed: [] };
-  validateQuote(quote, local, { validateDecimalPlaces: false, validateTotalMatch: true, domain: ctx(element)?.domain });
+  validateQuote(quote, local, { validateDecimalPlaces: false, validateTotalMatch: true, domain: ctx(element)?.domain, flowId });
   // FIS12 Business Loan additionally follows the loan-quote formulas (total and net disbursed).
   if (ctx(element)?.domain === "ONDC:FIS12:BL") validateBLQuoteFormulas(quote, local);
   return { passed: local.passed, failed: local.failed };
@@ -256,7 +256,7 @@ function checkQuoteArithmetic(element: Payload): { passed: string[]; failed: str
  * processed for its flow. Called from checkPayload.ts right after the existing
  * runValidations(contextValidators(), ...) call — every domain gets this for free.
  */
-export function checkFlowContinuity(element: Payload, priorPayloadsInFlow: Payload[]): TestResult {
+export function checkFlowContinuity(element: Payload, priorPayloadsInFlow: Payload[], flowId?: string): TestResult {
   const checks = [
     checkTimestampMonotonicity,
     checkBapIdentityStability,
@@ -265,7 +265,7 @@ export function checkFlowContinuity(element: Payload, priorPayloadsInFlow: Paylo
     // pramaan-validation-parity skill: checkQuoteIdConsistency disabled 2026-08-25 at the
     // user's explicit request (see its doc comment above) — quote checks trimmed down to just
     // the breakup-total-match, common across all domains. Add it back here to re-enable.
-    (el: Payload, _prior: Payload[]) => checkQuoteArithmetic(el),
+    (el: Payload, _prior: Payload[]) => checkQuoteArithmetic(el, flowId),
   ];
   const passed: string[] = [];
   const failed: string[] = [];
