@@ -6,7 +6,6 @@ import { fetchData, saveData } from "../../../utils/redisUtils";
 import {
     validateMfContextConsistency,
     validateMfMessageIdMatch,
-    validateMfQuoteConsistency,
     validateMfProviderConsistency,
 } from "../../shared/mutualFundsL2Validations";
 
@@ -32,11 +31,9 @@ export default async function on_select(
             validateMfMessageIdMatch(ctx, selectData, result, flowId, "on_select", "select");
             // MF-ORD-002: provider consistency
             validateMfProviderConsistency(message, selectData, result, flowId, "on_select", "select");
-            // MF-QOT-001: quote price consistent (if on_select has a quote)
-            if (message?.order?.quote) {
-                const selectOnSearchData = await getActionData(sessionID, flowId, txnId, "on_select");
-                validateMfQuoteConsistency(message, selectOnSearchData, result, flowId, "on_select", "prior_on_select");
-            }
+            // pramaan-validation-parity skill: MF-QOT-001 (quote.price consistency) removed from
+            // every FIS14 call site — see mutualFundsL2Validations.ts's doc comment on
+            // validateMfQuoteConsistency for why.
         }
     } catch (_) { }
 

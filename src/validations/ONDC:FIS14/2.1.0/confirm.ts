@@ -6,7 +6,6 @@ import {
     validateMfContextConsistency,
     validateMfProviderConsistency,
     validateMfItemsPersistence,
-    validateMfQuoteConsistency,
 } from "../../shared/mutualFundsL2Validations";
 
 export default async function confirm(
@@ -31,8 +30,9 @@ export default async function confirm(
             validateMfProviderConsistency(message, onInitData, result, flowId, "confirm", "on_init");
             // MF-ITEM-002: items persist
             validateMfItemsPersistence(message, onInitData, result, flowId, "confirm", "on_init");
-            // MF-QOT-001: quote consistent
-            validateMfQuoteConsistency(message, onInitData, result, flowId, "confirm", "on_init");
+            // pramaan-validation-parity skill: MF-QOT-001 (quote.price consistency vs on_init)
+            // removed — see mutualFundsL2Validations.ts's doc comment on
+            // validateMfQuoteConsistency for why.
         }
     } catch (_) { }
 
