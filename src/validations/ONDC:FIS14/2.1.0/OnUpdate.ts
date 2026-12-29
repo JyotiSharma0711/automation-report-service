@@ -7,7 +7,6 @@ import {
     validateMfOrderIdConsistency,
     validateMfFulfillmentStateProgression,
     validateMfPaymentConsistency,
-    validateMfQuoteConsistency,
 } from "../../shared/mutualFundsL2Validations";
 
 export default async function on_update(
@@ -36,12 +35,9 @@ export default async function on_update(
             // MF-PAY-001: payment persistence
             validateMfPaymentConsistency(message, onConfirmData, result, flowId, "on_update", "on_confirm");
 
-            // MF-QOT-001: quote price vs on_confirm baseline
-            // Skip for CANCELLED orders (failed instalment with 0 quote amount is valid)
-            const orderStatus = message?.order?.status;
-            if (orderStatus !== "CANCELLED" && message?.order?.quote) {
-                validateMfQuoteConsistency(message, onConfirmData, result, flowId, "on_update", "on_confirm");
-            }
+            // pramaan-validation-parity skill: MF-QOT-001 (quote.price consistency vs
+            // on_confirm) removed — see mutualFundsL2Validations.ts's doc comment on
+            // validateMfQuoteConsistency for why.
         }
     } catch (_) { }
 

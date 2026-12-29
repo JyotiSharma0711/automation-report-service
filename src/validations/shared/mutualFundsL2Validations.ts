@@ -201,6 +201,18 @@ export function validateMfFulfillmentStateProgression(
 // Quote / Financial Consistency
 // ─────────────────────────────────────────────────────────────────────────────
 
+/**
+ * pramaan-validation-parity skill: removed from every FIS14 call site (OnSelect.ts, OnInit.ts,
+ * confirm.ts, OnConfirm.ts, OnUpdate.ts) at the user's explicit request after it false-failed
+ * for SIP_Manual_Trigger_Instalment — MF-QOT-001: quote.price changed from on_select (0) to
+ * on_init (3000). Triggering an existing SIP's installment doesn't have a priced item at select
+ * time (the due amount is only computed at init), so on_select's 0 is a placeholder, not a real
+ * quote to stay consistent with. OnUpdate.ts's call site already special-cased an analogous
+ * "0 is a legitimate placeholder" exception for CANCELLED orders before this, suggesting the
+ * false-positive risk wasn't unique to one flow or one call site. Kept defined, not deleted, and
+ * simply not called anywhere — re-add a call site if a future flow needs this check and isn't
+ * susceptible to a legitimately-unpriced prior stage.
+ */
 export function validateMfQuoteConsistency(
     message: any,
     priorData: any,
