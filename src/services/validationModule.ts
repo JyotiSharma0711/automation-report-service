@@ -521,6 +521,19 @@ async function processPayloads(
       if (expectedAction === "html_form") {
         htmlFormCounter++;
 
+        // pramaan-validation-parity skill: FIS14 (Mutual Funds) at the user's explicit request
+        // skips the live fetch/content check (validateHTMLForm) — its form URLs were
+        // false-failing with "Failed to fetch HTML. Status: 404" against real Workbench mock
+        // data, the same kind of mock-environment quirk behind this session's other FIS14
+        // fixes. Mirrors how DYNAMIC_FORM below is already handled: acknowledged, not fetched.
+        if (expectedDomainVersion?.domain === "ONDC:FIS14") {
+          messages[`html_form_${htmlFormCounter}`] = JSON.stringify({
+            passed: [`HTML form ${htmlFormCounter} processed (fetch/content validation disabled for FIS14)`],
+            failed: [],
+          });
+          continue;
+        }
+
         try {
           const { validateHTMLForm } = await import("../validations/shared/formValidations");
           const htmlFormTestResults: TestResult = { response: {}, passed: [], failed: [] };

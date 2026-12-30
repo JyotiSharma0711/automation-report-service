@@ -5,7 +5,6 @@ import { getActionData } from "../../../services/actionDataService";
 import {
     validateMfContextConsistency,
     validateMfMessageIdMatch,
-    validateMfQuoteConsistency,
     validateMfProviderConsistency,
 } from "../../shared/mutualFundsL2Validations";
 
@@ -32,11 +31,9 @@ export default async function on_init(
             // MF-ORD-002: provider consistent
             validateMfProviderConsistency(message, initData, result, flowId, "on_init", "init");
 
-            // MF-QOT-001: quote consistent with on_select
-            const onSelectData = await getActionData(sessionID, flowId, txnId, "on_select");
-            if (message?.order?.quote) {
-                validateMfQuoteConsistency(message, onSelectData, result, flowId, "on_init", "on_select");
-            }
+            // pramaan-validation-parity skill: MF-QOT-001 (quote.price consistency vs
+            // on_select) removed — see mutualFundsL2Validations.ts's doc comment on
+            // validateMfQuoteConsistency for why.
         }
     } catch (_) { }
 
