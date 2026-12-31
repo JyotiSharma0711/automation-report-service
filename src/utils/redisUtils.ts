@@ -122,13 +122,35 @@ const fetchFlowDataSessionWide = async (
     // genuinely in the catalog but just absent from that particular delta.
     // Prefer the first full (non-"*") catalog snapshot; only fall back to
     // whatever's available if every match is an incremental one.
+    //
+    // pramaan-validation-parity skill: the city check below used to read only
+    // parsed?.context?.city, which works for domains whose save-spec saves
+    // the whole context object (RET10: `context: "$.context"`) but is always
+    // undefined for domains that instead save a flat `city` field alongside
+    // message_id/transaction_id/etc (RETeB2B, LOG10, LOG11) or don't save
+    // city at all (FIS10-14's on_search.yaml never captured it) --
+    // `undefined !== "*"` is always true, so for those domains this always
+    // returned on the very first matching key regardless of whether it was
+    // actually the full catalog. Now checks both shapes. For FIS14
+    // specifically, confirmed against a real session that Main_Search (full
+    // catalog) and Search_Incremental_Pull (partial) both save city "*"
+    // anyway, so city can't disambiguate them even now that it's captured
+    // (see save-specs/FIS14/2.1.0/{search,on_search}.yaml) -- item count is
+    // used as a secondary tiebreaker there, since the full catalog is reliably
+    // the larger one in every session inspected so far.
     let fallback: Record<string, any> | null = null;
+    let fallbackItemCount = -1;
     for (const matchKey of matchingKeys) {
       const serializedValue = await RedisService.getKey(matchKey);
       if (!serializedValue) continue;
       const parsed = JSON.parse(serializedValue);
-      if (!fallback) fallback = parsed;
-      if (parsed?.context?.city !== "*") return parsed;
+      const city = parsed?.context?.city ?? parsed?.city;
+      if (city !== undefined && city !== "*") return parsed;
+      const itemCount = Array.isArray(parsed?.items) ? parsed.items.length : 0;
+      if (!fallback || itemCount > fallbackItemCount) {
+        fallback = parsed;
+        fallbackItemCount = itemCount;
+      }
     }
     return fallback;
   } catch (error) {

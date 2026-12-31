@@ -2,6 +2,7 @@ save-data:
   message_id: "$.context.message_id"
   transaction_id: "$.context.transaction_id"
   timestamp: "$.context.timestamp"
+  city: "$.context.location.city.code"
   providers: "$.message.catalog.providers[*]"
   items: "$.message.catalog.providers[*].items[*]"
   fulfillments: "$.message.catalog.providers[*].fulfillments[*]"
