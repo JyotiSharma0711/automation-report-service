@@ -269,6 +269,19 @@ export function validateMfPaymentConsistency(
 // Items Consistency
 // ─────────────────────────────────────────────────────────────────────────────
 
+// MF item ids are shaped <PLAN_CODE>_<uuid> (e.g.
+// PLAN_ABC_MID_CAP_FUND_REGULAR_GROWT_8228cb83-0f79-4d30-a093-f1b6d0e72813). Confirmed against a
+// real Workbench session that the BPP mints a fresh uuid every time on_search runs, while the
+// plan code stays stable — two on_search calls for the exact same plan came back with different
+// uuids. Flows that don't run their own search/on_search (most do not — see saveFlowData's doc
+// comment) fall back to whatever on_search is cached anywhere in the session, which may be from
+// a different execution than the one actually browsed before selecting. An exact-string item-id
+// comparison then false-fails even though the plan itself is unchanged. Stripping the uuid
+// suffix for a fallback comparison targets that specific mismatch without hiding a genuinely
+// different item (one with a different base plan code, or no uuid suffix at all, still fails).
+const MF_ITEM_ID_UUID_SUFFIX_RE = /_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const stripMfItemIdInstanceSuffix = (id: string): string => id.replace(MF_ITEM_ID_UUID_SUFFIX_RE, "");
+
 export function validateMfItemsInCatalog(
     selectMessage: any,
     onSearchData: any,
@@ -281,11 +294,14 @@ export function validateMfItemsInCatalog(
     const catalogItemIds: string[] = Array.isArray(onSearchData.items)
         ? onSearchData.items.map((i: any) => i?.id).filter(Boolean)
         : [];
+    const catalogBaseIds = new Set(catalogItemIds.map(stripMfItemIdInstanceSuffix));
 
     for (const item of selectedItems) {
         if (!item?.id) continue;
         if (catalogItemIds.includes(item.id)) {
             result.passed.push(`[${flowId}] MF-ITEM-001: item ${item.id} exists in on_search catalog`);
+        } else if (catalogBaseIds.has(stripMfItemIdInstanceSuffix(item.id))) {
+            result.passed.push(`[${flowId}] MF-ITEM-001: item ${item.id} matches a catalog plan by base code (on_search minted a different instance id)`);
         } else {
             result.failed.push(`[${flowId}] MF-ITEM-001: item ${item.id} from select not found in on_search catalog`);
         }
@@ -307,10 +323,13 @@ export function validateMfItemsPersistence(
 
     const priorItemIds = priorItems.map((i: any) => i?.id).filter(Boolean);
     const currentItemIds = currentItems.map((i: any) => i?.id).filter(Boolean);
+    const currentBaseIds = new Set(currentItemIds.map(stripMfItemIdInstanceSuffix));
 
     for (const id of priorItemIds) {
         if (currentItemIds.includes(id)) {
             result.passed.push(`[${flowId}] MF-ITEM-002: item ${id} persists from ${priorAction} to ${currentAction}`);
+        } else if (currentBaseIds.has(stripMfItemIdInstanceSuffix(id))) {
+            result.passed.push(`[${flowId}] MF-ITEM-002: item ${id} persists from ${priorAction} to ${currentAction} by base code (a different instance id was minted)`);
         } else {
             result.failed.push(`[${flowId}] MF-ITEM-002: item ${id} missing in ${currentAction} (present in ${priorAction})`);
         }
