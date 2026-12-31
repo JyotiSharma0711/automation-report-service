@@ -6,3 +6,4 @@ save-data:
   timestamp: "$.context.timestamp"
   domain: "$.context.domain"
   version: "$.context.version"
+  city: "$.context.location.city.code"
